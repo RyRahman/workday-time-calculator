@@ -243,7 +243,7 @@
         <!-- Web UI Results Display -->
         <div class="results" id="resultsBox">
             <div class="result-item">
-                <span>Total Hours:</span>
+                <span>Total Hours, Hours & Mins:</span>
                 <span class="result-value" id="webTotalHours">-</span>
             </div>
             <div class="result-item">
@@ -251,7 +251,7 @@
                 <span class="result-value" id="webTotalWorkdays">-</span>
             </div>
             <div class="btn-group" style="margin-top: 16px;">
-                <button class="secondary" onclick="exportPDF()">Export Professional PDF</button>
+                <button class="secondary" onclick="exportPDF()">Export PDF</button>
             </div>
         </div>
     </div>
@@ -279,7 +279,7 @@
 
         <div class="pdf-results-box">
             <div class="pdf-result-row">
-                <span>Absolute Total Hours:</span>
+                <span>Total Hours, Hours & Mins:</span>
                 <span class="pdf-result-val" id="pdfTotalHours">-</span>
             </div>
             <div class="pdf-result-row">
@@ -311,9 +311,13 @@
             const daysPerMonth = 30;
             const hoursPerWorkday = 7;
 
-            // Convert all units into total work hours (each day/month/year converted using 7 hours per day)
+            // Convert all units into total work hours (each day = 7 hours)
             const totalDays = (years * daysPerYear) + (months * daysPerMonth) + days;
             const grandTotalHours = (totalDays * hoursPerWorkday) + hours + (minutes / 60);
+
+            // Format Total Hours into Hours and Minutes format
+            const totalWholeHours = Math.floor(grandTotalHours);
+            const totalMinutes = Math.round((grandTotalHours - totalWholeHours) * 60);
 
             // Split workdays into whole days and remaining hours based on 7h/day
             const fullWorkdays = Math.floor(grandTotalHours / hoursPerWorkday);
@@ -324,7 +328,7 @@
             const dateStr = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             
-            const formattedHours = grandTotalHours.toLocaleString(undefined, {maximumFractionDigits: 2}) + " hrs";
+            const formattedHours = `${totalWholeHours} hrs ${totalMinutes} mins`;
             const formattedWorkdays = `${fullWorkdays} days and ${remainingHours.toFixed(1)} hrs`;
             const inputSummaryStr = `${years} yrs, ${months} mos, ${days} days, ${hours} hrs, ${minutes} mins`;
 
