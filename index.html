@@ -311,21 +311,27 @@
             const daysPerMonth = 30;
             const hoursPerWorkday = 7;
 
-            // Convert all units into total work hours (each day/month/year converted using 7 hours per day)
+            // Convert all units into total whole minutes to avoid decimal inaccuracies
             const totalDays = (years * daysPerYear) + (months * daysPerMonth) + days;
-            const grandTotalHours = (totalDays * hoursPerWorkday) + hours + (minutes / 60);
+            const grandTotalMinutes = Math.round(((totalDays * hoursPerWorkday) + hours) * 60 + minutes);
 
-            // Split workdays into whole days and remaining hours based on 7h/day
-            const fullWorkdays = Math.floor(grandTotalHours / hoursPerWorkday);
-            const remainingHours = grandTotalHours % hoursPerWorkday;
+            // Derive whole hours and remaining minutes
+            const totalWholeHours = Math.floor(grandTotalMinutes / 60);
+            const remainingMinutes = grandTotalMinutes % 60;
+
+            // Split workdays into whole days, remaining whole hours, and remaining minutes based on 7h/day (420 mins/day)
+            const minutesPerWorkday = hoursPerWorkday * 60;
+            const fullWorkdays = Math.floor(grandTotalMinutes / minutesPerWorkday);
+            const leftoverMinutesAfterDays = grandTotalMinutes % minutesPerWorkday;
+            const remWorkHours = Math.floor(leftoverMinutesAfterDays / 60);
 
             // Formatting dates & strings
             const now = new Date();
             const dateStr = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             
-            const formattedHours = grandTotalHours.toLocaleString(undefined, {maximumFractionDigits: 2}) + " hrs";
-            const formattedWorkdays = `${fullWorkdays} days and ${remainingHours.toFixed(1)} hrs`;
+            const formattedHours = `${totalWholeHours.toLocaleString()} hrs ${remainingMinutes} mins`;
+            const formattedWorkdays = `${fullWorkdays} days, ${remWorkHours} hrs ${remainingMinutes} mins`;
             const inputSummaryStr = `${years} yrs, ${months} mos, ${days} days, ${hours} hrs, ${minutes} mins`;
 
             // Update Web UI view
