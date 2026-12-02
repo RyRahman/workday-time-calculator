@@ -243,7 +243,7 @@
         <!-- Web UI Results Display -->
         <div class="results" id="resultsBox">
             <div class="result-item">
-                <span>Total Hours, Hours & Mins:</span>
+                <span>Total Hours:</span>
                 <span class="result-value" id="webTotalHours">-</span>
             </div>
             <div class="result-item">
@@ -279,7 +279,7 @@
 
         <div class="pdf-results-box">
             <div class="pdf-result-row">
-                <span>Total Hours, Hours & Mins:</span>
+                <span>Total Hours:</span>
                 <span class="pdf-result-val" id="pdfTotalHours">-</span>
             </div>
             <div class="pdf-result-row">
@@ -311,25 +311,31 @@
             const daysPerMonth = 30;
             const hoursPerWorkday = 7;
 
-            // Convert all units into total work hours (each day = 7 hours)
-            const totalDays = (years * daysPerYear) + (months * daysPerMonth) + days;
-            const grandTotalHours = (totalDays * hoursPerWorkday) + hours + (minutes / 60);
+            // Convert all inputs to total raw minutes first to avoid floating point decimal issues
+            const totalMinutesFromYears = years * daysPerYear * hoursPerWorkday * 60;
+            const totalMinutesFromMonths = months * daysPerMonth * hoursPerWorkday * 60;
+            const totalMinutesFromDays = days * hoursPerWorkday * 60;
+            const totalMinutesFromHours = hours * 60;
+            
+            const grandTotalMinutes = totalMinutesFromYears + totalMinutesFromMonths + totalMinutesFromDays + totalMinutesFromHours + minutes;
 
-            // Format Total Hours into Hours and Minutes format
-            const totalWholeHours = Math.floor(grandTotalHours);
-            const totalMinutes = Math.round((grandTotalHours - totalWholeHours) * 60);
+            // Separate absolute total into whole hours and remaining minutes (no decimals)
+            const totalHoursOnly = Math.floor(grandTotalMinutes / 60);
+            const remainingMinsOnly = grandTotalMinutes % 60;
 
-            // Split workdays into whole days and remaining hours based on 7h/day
-            const fullWorkdays = Math.floor(grandTotalHours / hoursPerWorkday);
-            const remainingHours = grandTotalHours % hoursPerWorkday;
+            // Convert grand total hours into workdays and remaining hours (separated without decimals)
+            const totalHoursDecimal = grandTotalMinutes / 60;
+            const fullWorkdays = Math.floor(totalHoursDecimal / hoursPerWorkday);
+            const remainingWorkHours = Math.floor(totalHoursDecimal % hoursPerWorkday);
+            const remainingWorkMins = remainingMinsOnly; // keeping minute accuracy
 
             // Formatting dates & strings
             const now = new Date();
             const dateStr = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             
-            const formattedHours = `${totalWholeHours} hrs ${totalMinutes} mins`;
-            const formattedWorkdays = `${fullWorkdays} days and ${remainingHours.toFixed(1)} hrs`;
+            const formattedHours = `${totalHoursOnly} hrs ${remainingMinsOnly} mins`;
+            const formattedWorkdays = `${fullWorkdays} days, ${remainingWorkHours} hrs, ${remainingWorkMins} mins`;
             const inputSummaryStr = `${years} yrs, ${months} mos, ${days} days, ${hours} hrs, ${minutes} mins`;
 
             // Update Web UI view
