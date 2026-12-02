@@ -251,7 +251,7 @@
                 <span class="result-value" id="webTotalWorkdays">-</span>
             </div>
             <div class="btn-group" style="margin-top: 16px;">
-                <button class="secondary" onclick="exportPDF()">Export PDF</button>
+                <button class="secondary" onclick="exportPDF()">Export Professional PDF</button>
             </div>
         </div>
     </div>
@@ -279,7 +279,7 @@
 
         <div class="pdf-results-box">
             <div class="pdf-result-row">
-                <span>Total Hours:</span>
+                <span>Absolute Total Hours:</span>
                 <span class="pdf-result-val" id="pdfTotalHours">-</span>
             </div>
             <div class="pdf-result-row">
@@ -311,33 +311,21 @@
             const daysPerMonth = 30;
             const hoursPerWorkday = 7;
 
-            // Convert all inputs into total raw minutes
-            const totalMinutesFromYears = years * daysPerYear * hoursPerWorkday * 60;
-            const totalMinutesFromMonths = months * daysPerMonth * hoursPerWorkday * 60;
-            const totalMinutesFromDays = days * hoursPerWorkday * 60;
-            const totalMinutesFromHours = hours * 60;
-            
-            const grandTotalMinutes = totalMinutesFromYears + totalMinutesFromMonths + totalMinutesFromDays + totalMinutesFromHours + minutes;
+            // Convert all units into total work hours (each day/month/year converted using 7 hours per day)
+            const totalDays = (years * daysPerYear) + (months * daysPerMonth) + days;
+            const grandTotalHours = (totalDays * hoursPerWorkday) + hours + (minutes / 60);
 
-            // Separate absolute total hours and minutes (no decimals)
-            const totalHoursOnly = Math.floor(grandTotalMinutes / 60);
-            const remainingMinsOnly = grandTotalMinutes % 60;
-
-            // Convert total minutes into workdays, hours, and minutes based on 7h/day
-            const totalWorkdayMinutes = hoursPerWorkday * 60; // 420 mins per workday
-            const fullWorkdays = Math.floor(grandTotalMinutes / totalWorkdayMinutes);
-            const leftoverMinutesAfterDays = grandTotalMinutes % totalWorkdayMinutes;
-            
-            const workdayHours = Math.floor(leftoverMinutesAfterDays / 60);
-            const workdayMins = leftoverMinutesAfterDays % 60;
+            // Split workdays into whole days and remaining hours based on 7h/day
+            const fullWorkdays = Math.floor(grandTotalHours / hoursPerWorkday);
+            const remainingHours = grandTotalHours % hoursPerWorkday;
 
             // Formatting dates & strings
             const now = new Date();
             const dateStr = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
             const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             
-            const formattedHours = `${totalHoursOnly} hrs ${remainingMinsOnly} mins`;
-            const formattedWorkdays = `${fullWorkdays} days, ${workdayHours} hrs, ${workdayMins} mins`;
+            const formattedHours = grandTotalHours.toLocaleString(undefined, {maximumFractionDigits: 2}) + " hrs";
+            const formattedWorkdays = `${fullWorkdays} days and ${remainingHours.toFixed(1)} hrs`;
             const inputSummaryStr = `${years} yrs, ${months} mos, ${days} days, ${hours} hrs, ${minutes} mins`;
 
             // Update Web UI view
