@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Time to Workdays Calculator</title>
-    <!-- Include html2pdf library for PDF export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --primary: #2ea44f;
@@ -129,68 +127,36 @@
             color: #58a6ff;
         }
 
-        /* Professional PDF Export Styling */
-        .export-content {
-            background-color: #ffffff;
-            color: #24292e;
-            padding: 24px;
-            border-radius: 6px;
-            display: none;
-        }
+        .export-content { display: none; }
 
-        .pdf-meta-table {
-            width: 100%;
-            margin-bottom: 20px;
-            font-size: 0.95rem;
-            border-collapse: collapse;
-        }
-
-        .pdf-meta-table td {
-            padding: 6px 0;
-            border-bottom: 1px solid #eaecef;
-        }
-
-        .pdf-meta-table td:nth-child(odd) {
-            color: #586069;
-            width: 35%;
-        }
-
-        .pdf-meta-table td:nth-child(even) {
-            font-weight: 600;
-            color: #24292e;
-        }
-
-        .pdf-results-box {
-            background-color: #f6f8fa;
-            border: 1px solid #e1e4e8;
-            border-radius: 6px;
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-
-        .pdf-result-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 1.05rem;
-        }
-
-        .pdf-result-row:last-child {
-            margin-bottom: 0;
-        }
-
-        .pdf-result-val {
-            font-weight: bold;
-            color: #0366d6;
-        }
-
-        .pdf-footer {
-            margin-top: 40px;
-            text-align: right;
-            font-size: 0.85rem;
-            color: #586069;
-            border-top: 1px solid #eaecef;
-            padding-top: 12px;
+        @page { size: A4 portrait; margin: 16mm; }
+        @media print {
+            body {
+                display: block;
+                min-height: 0;
+                padding: 0;
+                background: white;
+                color: #172a3d;
+                font-family: Arial, sans-serif;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+            .calculator-card { display: none; }
+            .export-content { display: block; }
+            .report-header { background: #142d43; color: white; padding: 30px; border-radius: 12px; border-top: 6px solid #31b8a2; }
+            .report-date { font-size: 13px; color: #c1dce5; }
+            .report-header h1 { margin: 9px 0 0; font-size: 32px; letter-spacing: -0.7px; }
+            .report-section { margin-top: 30px; break-inside: avoid; }
+            .report-section h2 { text-align: left; color: #172a3d; font-size: 18px; margin: 0 0 12px; }
+            .report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+            .report-cell { background: #f3f6f9; padding: 16px 18px; border: 1px solid #dce5ed; border-radius: 8px; overflow-wrap: anywhere; }
+            .report-label { color: #41596c; display: block; font-size: 13px; margin-bottom: 7px; }
+            .report-field { font-size: 16px; font-weight: bold; }
+            .report-input { border: 1px solid #dce5ed; border-radius: 8px; padding: 16px 18px; margin: 0; overflow-wrap: anywhere; }
+            .report-result { background: #e6f5f2; border-color: #a9d8ce; }
+            .report-result .report-field { color: #12584f; font-size: 20px; line-height: 1.2; }
+            .report-basis { margin: 13px 0 0; color: #41596c; font-size: 12px; line-height: 1.5; }
+            .pdf-footer { border-top: 1px solid #dce5ed; margin-top: 30px; padding-top: 12px; color: #41596c; font-size: 12px; }
         }
     </style>
 </head>
@@ -251,47 +217,49 @@
                 <span class="result-value" id="webTotalWorkdays">-</span>
             </div>
             <div class="btn-group" style="margin-top: 16px;">
-                <button class="secondary" onclick="exportPDF()">Export PDF</button>
+                <button class="secondary" onclick="exportPDF()">Print / Save PDF</button>
             </div>
         </div>
     </div>
 
-    <!-- Hidden Template for PDF Export -->
-    <div id="pdfTemplate" class="export-content">
-        <table class="pdf-meta-table">
-            <tr>
-                <td>Employee Name</td>
-                <td id="pdfEmpName">-</td>
-            </tr>
-            <tr>
-                <td>Employee ID</td>
-                <td id="pdfEmpId">-</td>
-            </tr>
-            <tr>
-                <td>Report Date</td>
-                <td id="pdfDate">-</td>
-            </tr>
-            <tr>
-                <td>Input Breakdown</td>
-                <td id="pdfInputSummary">-</td>
-            </tr>
-        </table>
-
-        <div class="pdf-results-box">
-            <div class="pdf-result-row">
-                <span>Total Hours:</span>
-                <span class="pdf-result-val" id="pdfTotalHours">-</span>
+    <article class="export-content">
+        <header class="report-header">
+            <div class="report-date" id="pdfDate"></div>
+            <h1>Employee Time Conversion</h1>
+        </header>
+        <section class="report-section">
+            <h2>Employee details</h2>
+            <div class="report-grid">
+                <div class="report-cell">
+                    <span class="report-label">Employee name</span>
+                    <span class="report-field" id="pdfEmpName"></span>
+                </div>
+                <div class="report-cell">
+                    <span class="report-label">Employee ID</span>
+                    <span class="report-field" id="pdfEmpId"></span>
+                </div>
             </div>
-            <div class="pdf-result-row">
-                <span>Total Workdays (at 7 hrs/day):</span>
-                <span class="pdf-result-val" id="pdfTotalWorkdays">-</span>
+        </section>
+        <section class="report-section">
+            <h2>Time entered</h2>
+            <p class="report-input" id="pdfInputSummary"></p>
+        </section>
+        <section class="report-section">
+            <h2>Conversion results</h2>
+            <div class="report-grid">
+                <div class="report-cell report-result">
+                    <span class="report-label">Total hours</span>
+                    <span class="report-field" id="pdfTotalHours"></span>
+                </div>
+                <div class="report-cell report-result">
+                    <span class="report-label">Total workdays</span>
+                    <span class="report-field" id="pdfTotalWorkdays"></span>
+                </div>
             </div>
-        </div>
-
-        <div class="pdf-footer">
-            <span id="pdfTimestamp">-</span>
-        </div>
-    </div>
+            <p class="report-basis">Conversion basis: 365 days per year, 30 days per month, and 7 hours per workday.</p>
+        </section>
+        <footer class="pdf-footer" id="pdfTimestamp"></footer>
+    </article>
 
     <script>
         let latestData = {};
@@ -345,8 +313,8 @@
             };
         }
 
-        function exportPDF() {
-            if (!latestData.formattedHours) calculateTime();
+        function populateReport() {
+            calculateTime();
 
             // Populate the clean PDF template elements
             document.getElementById('pdfEmpName').textContent = latestData.empName;
@@ -357,20 +325,17 @@
             document.getElementById('pdfTotalWorkdays').textContent = latestData.formattedWorkdays;
             document.getElementById('pdfTimestamp').textContent = `Generated on ${latestData.dateStr} at ${latestData.timeStr}`;
 
-            const element = document.getElementById('pdfTemplate');
-            element.style.display = "block"; // Temporarily show for capture
+        }
 
-            const opt = {
-                margin:       15,
-                filename:     `Time_Report_${latestData.empName.replace(/\s+/g, '_')}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, backgroundColor: '#ffffff' },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            html2pdf().from(element).set(opt).save().then(() => {
-                element.style.display = "none"; // Hide again after export
-            });
+        function exportPDF() {
+            populateReport();
+            const originalTitle = document.title;
+            document.title = `Time_Report_${latestData.empName.replace(/[^a-zA-Z0-9_-]+/g, '_')}`;
+            try {
+                window.print();
+            } finally {
+                document.title = originalTitle;
+            }
         }
     </script>
 </body>
