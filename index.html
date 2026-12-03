@@ -129,12 +129,13 @@
 
         .export-content { display: none; }
 
-        @page { size: A4 portrait; margin: 16mm; }
+        /* A zero page margin suppresses browser-generated print headers and footers. */
+        @page { size: A4 portrait; margin: 0; }
         @media print {
             body {
                 display: block;
                 min-height: 0;
-                padding: 0;
+                padding: 16mm;
                 background: white;
                 color: #172a3d;
                 font-family: Arial, sans-serif;
