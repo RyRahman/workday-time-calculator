@@ -258,7 +258,6 @@
             </div>
             <p class="report-basis">Conversion basis: 365 days per year, 30 days per month, and 7 hours per workday.</p>
         </section>
-        <footer class="pdf-footer" id="pdfTimestamp"></footer>
     </article>
 
     <script>
@@ -323,7 +322,6 @@
             document.getElementById('pdfInputSummary').textContent = latestData.inputSummaryStr;
             document.getElementById('pdfTotalHours').textContent = latestData.formattedHours;
             document.getElementById('pdfTotalWorkdays').textContent = latestData.formattedWorkdays;
-            document.getElementById('pdfTimestamp').textContent = `Generated on ${latestData.dateStr} at ${latestData.timeStr}`;
 
         }
 
